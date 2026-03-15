@@ -24,6 +24,9 @@ VER		:= $(shell cat VERSION)
 OS		:= $(shell uname -s)
 OSLDFLAGS	:= $(shell [ $(OS) = "SunOS" ] && echo "-lrt -lsocket -lnsl")
 LDFLAGS		:= -lpthread -lm $(OSLDFLAGS)
+ifeq ($(OS),Linux)
+LDFLAGS		+= -pie -Wl,-z,relro,-z,now
+endif
 CYGWIN_REQS	:= cygwin1.dll cygrunsrv.exe
 
 ifeq ($(CC),gcc)
@@ -36,7 +39,7 @@ endif
 
 CFLAGS	+= -std=c99 -D__BSD_VISIBLE -D_ALL_SOURCE -D_XOPEN_SOURCE=600 -D_POSIX_C_SOURCE=200112 -D_ISOC99_SOURCE -D_REENTRANT -D_BSD_SOURCE -D_DEFAULT_SOURCE -D_DARWIN_C_SOURCE -DVERSION=\"'$(VER)'\"
 CFLAGS	+= -Wall -Wextra -pedantic -Wshadow -Wcast-qual -Wbad-function-cast -Wstrict-prototypes -Wno-overlength-strings
-CFLAGS	+= -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=1
+CFLAGS	+= -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2
 #CFLAGS  += -ftrapv
 #CFLAGS  += -fsanitize=undefined -fsanitize-undefined-trap-on-error
 
@@ -61,8 +64,9 @@ ifeq "$(GCC_GTEQ_700)" "1"
 endif
 endif
 
-#CFLAGS	+= -fstack-protector-strong
-#CFLAGS	+= -v
+CFLAGS	+= -fstack-protector-strong
+CFLAGS	+= -fPIE
+CFLAGS	+= -fno-strict-overflow -fwrapv
 ifeq ($(COVERAGE),1)
 	# COVERAGE REPORT
 	CFLAGS  += -g --coverage
